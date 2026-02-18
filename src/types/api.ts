@@ -22,6 +22,12 @@ export interface ApiError {
 
 //用户信息接口
 export interface UserInfo {
-  id: string;
   username: string;
+  nickname: string;
+}
+
+export interface LoginResponseData {
+  auth: string;
+  username: string;
+  nickname: string;
 }
