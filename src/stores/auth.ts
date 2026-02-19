@@ -44,11 +44,12 @@ export const useAuthStore = defineStore(
 
           return response.data.receive;
         } else {
-          throw new Error(response.data.description || "登录失败");
+          return null;
         }
       } catch (error) {
+        console.log(error);
         clearAuthState();
-        throw error;
+        return null;
       }
     }
 

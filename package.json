@@ -15,6 +15,7 @@
     "lint": "eslint . --fix --cache"
   },
   "dependencies": {
+    "@vicons/ionicons5": "^0.13.0",
     "axios": "^1.13.5",
     "crypto-js": "^4.2.0",
     "element-plus": "^2.13.1",
