@@ -5,6 +5,10 @@ const router = createRouter({
   routes: [
     {
       path: "/",
+      redirect: "/home",
+    },
+    {
+      path: "/home",
       name: "Home",
       component: () => import("@/views/DishHome.vue"),
     },
@@ -12,6 +16,11 @@ const router = createRouter({
       path: "/login",
       name: "Login",
       component: () => import("@/views/UserLogin.vue"),
+    },
+    {
+      path: "/dish-management",
+      name: "DishManagement",
+      component: () => import("@/views/DishManagement.vue"),
     },
   ],
 });

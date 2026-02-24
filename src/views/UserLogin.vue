@@ -1,6 +1,6 @@
 <template>
   <div class="user-login">
-    <div class="title-handwritten">今天吃什么</div>
+    <div class="title-handwritten">命运食之门</div>
     <div class="login-form">
       <n-tabs type="line" animated size="large" :tabs-padding="20" pane-style="padding: 20px 0;">
         <n-tab-pane name="login" tab="登录">
