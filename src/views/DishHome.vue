@@ -3,7 +3,7 @@
     <AppHeader />
     <div class="home-content">
       <div class="home-container">
-        <!-- 左侧筛选区（包含AI标签推荐） -->
+        <!-- 筛选区 -->
         <div class="side-select">
           <div class="filter-title">筛选</div>
           <n-input v-model:value="filter.dishName" placeholder="菜品名称" clearable size="large" round>
@@ -12,7 +12,7 @@
             </template>
           </n-input>
 
-          <!-- 常规标签筛选（添加滚动） -->
+          <!-- 标签筛选 -->
           <div class="filter-section">
             <div class="filter-label">菜品标签</div>
             <div class="tags-scroll-container">
@@ -73,13 +73,13 @@
           </n-space>
         </div>
 
-        <!-- 右侧主内容区（按钮固定） -->
+        <!-- 主内容区 -->
         <div class="main-content">
           <div class="content-header">
             <span class="header-title">菜品列表</span>
           </div>
 
-          <n-spin :show="loading">
+          <n-spin style="overflow: auto;" :show="loading">
             <div class="card-list-container">
               <n-checkbox-group v-model:value="selectedRowKeys">
                 <n-grid :cols="3" :x-gap="16" :y-gap="16" responsive="screen">
@@ -120,7 +120,6 @@
             </div>
           </n-spin>
 
-          <!-- 底部固定按钮 -->
           <div class="action-buttons">
             <n-space justify="center" size="large">
               <n-button
@@ -157,9 +156,9 @@
             </n-space>
           </div>
         </div>
+
       </div>
 
-      <!-- 抽取结果弹窗（保留） -->
       <n-modal
         v-model:show="drawResultVisible"
         preset="card"
@@ -311,7 +310,6 @@ const getTagName = (id: string) => {
   return found ? found.labelName : id
 }
 
-// 切换AI标签的选择状态
 const toggleAITag = (tagId: string) => {
   const index = filter.labelIds.indexOf(tagId)
   if (index === -1) {
@@ -319,11 +317,9 @@ const toggleAITag = (tagId: string) => {
   } else {
     filter.labelIds.splice(index, 1)
   }
-  // 可立即应用筛选（可选）
   applyFilter()
 }
 
-// ---------- 筛选条件 ----------
 const filter = reactive({
   dishName: '',
   labelIds: [] as string[],
@@ -331,7 +327,6 @@ const filter = reactive({
   priceHigh: null as number | null,
 })
 
-// 加载菜品列表
 const loading = ref(false)
 const dishes = ref<DishGetSingleResponse[]>([])
 
@@ -367,10 +362,8 @@ const resetFilter = () => {
   loadDishes()
 }
 
-// ---------- 多选 ----------
 const selectedRowKeys = ref<Array<string | number>>([])
 
-// ---------- 一键抽取（带滚动动画） ----------
 const drawLoading = ref(false)
 const drawResultVisible = ref(false)
 const drawResultDish = ref<DishGetSingleResponse | null>(null)
@@ -465,7 +458,6 @@ const handleDrawCancel = async () => {
   }
 }
 
-// ---------- 手动确认选择 ----------
 const handleConfirmSelection = async () => {
   if (!selectedRowKeys.value.length) {
     message.warning('请先选择菜品')
@@ -481,7 +473,6 @@ const handleConfirmSelection = async () => {
   }
 }
 
-// ---------- AI菜品推荐 ----------
 const aiDishLoading = ref(false)
 const aiDishModalVisible = ref(false)
 const aiRecommendedDish = ref<(DishGetSingleResponse & { reason: string }) | null>(null)
@@ -504,7 +495,6 @@ const handleAIDishRecommend = async () => {
     const res = await getDishAPI(payload)
     const aiDish = res.data.receive // AIDish 类型，包含 id 和 reason
 
-    // 从当前菜品列表中查找完整信息（因为接口只返回id和reason）
     const fullDish = dishes.value.find(d => d.id === aiDish.id)
     if (!fullDish) {
       message.error('推荐的菜品不在当前列表中，请刷新后重试')
@@ -526,13 +516,10 @@ const handleAIDishRecommend = async () => {
 const handleAIDishConfirm = async () => {
   if (!aiRecommendedDish.value) return
   try {
-    // 将该菜品加入多选（selectedRowKeys）
     const id = String(aiRecommendedDish.value.id)
     if (!selectedRowKeys.value.includes(id)) {
       selectedRowKeys.value.push(id)
     }
-    // 可选：直接调用确认选择API，或留给用户手动点击“确认选择”按钮
-    // 这里采用加入多选但不自动确认，由用户决定
     message.success('已将该菜品加入多选')
     aiDishModalVisible.value = false
   } catch (error: any) {
@@ -540,12 +527,10 @@ const handleAIDishConfirm = async () => {
   }
 }
 
-// 组件卸载时清除定时器
 onUnmounted(() => {
   stopRolling()
 })
 
-// 初始化
 onMounted(() => {
   loadLabels()
   loadDishes()
@@ -609,13 +594,11 @@ onMounted(() => {
       margin-bottom: 8px;
     }
 
-    // 常规标签滚动容器（与菜品管理页面一致）
     .tags-scroll-container {
       max-height: 180px;
       overflow-y: auto;
       padding-right: 4px;
 
-      // 自定义滚动条
       &::-webkit-scrollbar {
         width: 6px;
       }
@@ -630,7 +613,6 @@ onMounted(() => {
     --n-border-radius: 30px;
   }
 
-  // AI标签容器
   .ai-tags-container {
     display: flex;
     flex-wrap: wrap;
@@ -666,7 +648,6 @@ onMounted(() => {
   width: 100%;
 }
 
-// 右侧主内容区
 .main-content {
   flex: 1;
   display: flex;
@@ -676,7 +657,7 @@ onMounted(() => {
   border-radius: 32px;
   padding: 20px;
   border: 1px solid rgba(255, 245, 220, 0.6);
-  overflow: auto;
+  overflow: hidden;
   position: relative; // 为 sticky 按钮提供参考
 
   .content-header {
@@ -696,7 +677,7 @@ onMounted(() => {
     flex: 1;
     overflow-y: auto;
     padding-right: 4px;
-    padding-bottom: 90px; // 为底部按钮预留空间
+    padding-bottom: 90px;
   }
 
   .dish-card {
@@ -755,24 +736,19 @@ onMounted(() => {
     }
   }
 
-  // 底部固定按钮
   .action-buttons {
-    position: sticky;
-    bottom: -21px;
-    left: 0;
-    right: 0;
-    background: rgba(255, 245, 235, 0.85);
-    backdrop-filter: blur(8px);
-    padding: 16px 20px;
-    border-top: 1px solid rgba(180, 95, 58, 0.2);
-    border-radius: 0 0 32px 32px;
-    margin: 0 -20px -20px;
-    z-index: 10;
-    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.05);
-  }
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 245, 235, 0.85);
+  backdrop-filter: blur(8px);
+  padding: 16px 20px;
+  border-top: 1px solid rgba(180, 95, 58, 0.2);
+  z-index: 10;
+}
 }
 
-// 抽取结果弹窗样式
 .draw-result {
   text-align: center;
   padding: 16px;
@@ -858,7 +834,7 @@ onMounted(() => {
   100% { transform: scale(1); }
 }
 
-// 统一按钮风格
+
 :deep(.n-button--primary) {
   background: #B45F3A;
   border-color: #B45F3A;
@@ -867,7 +843,6 @@ onMounted(() => {
   }
 }
 
-// 滚动条样式
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;

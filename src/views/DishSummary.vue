@@ -8,7 +8,6 @@
 
       <n-spin :show="loading">
         <div class="analysis-grid">
-          <!-- AI 分析总结卡片 -->
           <n-card class="analysis-card" :bordered="false">
             <template #header>
               <div class="card-header">
@@ -62,13 +61,11 @@ import { getSummary } from '@/apis/AI/AI'
 
 const message = useNaiveMessage()
 
-// ---------- 数据 ----------
 const loading = ref(false)
 const recordsLoading = ref(false)
 const summary = ref<string>('')
 const records = ref<EatRecord[]>([])
 
-// 表格列定义
 const columns = [
   {
     title: '菜品名称',
@@ -81,7 +78,6 @@ const columns = [
     key: 'eatDateTime',
     width: 200,
     render(row: EatRecord) {
-      // 格式化时间显示，假设后端返回格式为 ISO 字符串或 YYYY-MM-DD HH:mm:ss
       const date = new Date(row.eatDateTime)
       if (isNaN(date.getTime())) return row.eatDateTime
       return date.toLocaleString('zh-CN', {
@@ -97,11 +93,9 @@ const columns = [
   }
 ]
 
-// ---------- 获取数据 ----------
 const loadAnalysisData = async () => {
   loading.value = true
   try {
-    // 并行请求
     const [summaryRes, recordsRes] = await Promise.all([
       getSummary(),
       fetchEatRecords()

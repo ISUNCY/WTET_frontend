@@ -1,5 +1,5 @@
 <template>
-  <div class="user-login">
+  <div class="user-login" :class="{ leave: isLeaving }">
     <div class="title-handwritten">命运食之门</div>
     <div class="login-form">
       <n-tabs type="line" animated size="large" :tabs-padding="20" pane-style="padding: 20px 0;">
@@ -13,7 +13,7 @@
                   <n-input size="large" round v-model:value="loginFormValue.password" placeholder="密码" type="password" />
               </n-form-item>
               <n-form-item>
-                  <n-button type="default" @click="handleLogin">登录</n-button>
+                  <n-button type="default" @click="handleLogin" :loading="loginLoading">登录</n-button>
               </n-form-item>
           </n-form>
         </n-tab-pane>
@@ -55,6 +55,11 @@ const router = useRouter();
 const message = useMessage();
 const loginFormRef = ref<FormInst | null>(null);
 const registerFormRef = ref<FormInst | null>(null);
+
+// 登录加载状态（防止重复提交）
+const loginLoading = ref(false);
+// 页面离开动画状态
+const isLeaving = ref(false);
 
 // 登录表单数据
 const loginFormValue = ref({
@@ -111,21 +116,32 @@ const registerRules = {
 
 // 登录处理
 const handleLogin = async () => {
+  if (loginLoading.value) return; // 防止重复点击
   try {
     loginFormRef.value?.validate(async (errors) => {
       if (!errors) {
+        loginLoading.value = true;
         const receive = await authStore.login({
           username: loginFormValue.value.username,
           password: loginFormValue.value.password,
         });
         if (receive != null) {
           message.info("登录成功！");
-          router.push({ name: "Home" });
+          // 触发页面向上消失动画
+          isLeaving.value = true;
+          // 等待动画完成后跳转（与CSS过渡时间一致）
+          setTimeout(() => {
+            router.push({ name: "Home" });
+          }, 500);
+        } else {
+          loginLoading.value = false;
         }
       }
     });
   } catch (error) {
+    message.error("登录失败!:" + (error as Error).message);
     console.error("Login failed:", error);
+    loginLoading.value = false;
   }
 };
 
@@ -170,6 +186,14 @@ const handleRegister = async () => {
   background: linear-gradient(145deg, #FFE5B4 0%, #FFF6E9 100%);
   position: relative;
   overflow: hidden;
+  /* 添加过渡动画 */
+  transition: transform 0.5s ease, opacity 0.5s ease;
+}
+
+/* 离开动画状态：向上移动并淡出 */
+.user-login.leave {
+  transform: translateY(-100vh);
+  opacity: 0;
 }
 
 .title-handwritten {
@@ -337,5 +361,4 @@ const handleRegister = async () => {
 :deep(.n-button:active) {
   box-shadow: 0 5px 12px rgba(180, 95, 58, 0.3) !important;
 }
-
 </style>

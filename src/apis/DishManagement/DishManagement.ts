@@ -88,5 +88,5 @@ export function updateLabel(payload: LabelUpdatePayload) {
 
 //导入默认菜品数据
 export function importDefaultData() {
-  return request.get<ApiResponse<string>>("/user/dataImport", { timeout: 10000 });
+  return request.get<ApiResponse<string>>("/user/dataImport", { timeout: 30000 });
 }

@@ -155,7 +155,6 @@
         <n-data-table :columns="labelColumns" :data="allLabels" :pagination="false" :bordered="false" size="small" />
       </div>
 
-      <!-- 编辑标签弹窗（嵌套） -->
       <n-modal
         v-model:show="editLabelModalVisible"
         preset="dialog"
@@ -181,7 +180,7 @@ import {
   NInput, NInputNumber, NCheckbox, NCheckboxGroup, NSpace,
   NButton, NCard, NGrid, NGi, NTag, NSpin, NEmpty, NModal, NForm, NFormItem,
   NSelect, NPopconfirm, NDataTable, useMessage as useNaiveMessage, NIcon,
-  useDialog // 导入 useDialog
+  useDialog
 } from 'naive-ui'
 import {
   SearchOutline,
@@ -193,16 +192,14 @@ import {
 import {
   getLabelList, addLabel, deleteLabelApi, updateLabel as updateLabelApi,
   getDishList, addDish, deleteDish, updateDish, getSingleDish,
-  importDefaultData, // 导入默认菜品接口
+  importDefaultData,
   type Label, type DishGetSingleResponse, type DishAddPayload, type DishUpdatePayload
 } from '@/apis/DishManagement/DishManagement'
-// 导入AI接口
 import { generateLabel as aiGenerateLabel, updateLabel as aiUpdateLabel } from '@/apis/AI/AI'
 
 const message = useNaiveMessage()
-const dialog = useDialog() // 获取对话框实例
+const dialog = useDialog()
 
-// ---------- 标签数据 ----------
 const allLabels = ref<Label[]>([])
 const loadLabels = async () => {
   try {
@@ -214,10 +211,8 @@ const loadLabels = async () => {
   }
 }
 
-// 标签选项供选择器使用
 const labelOptions = computed(() => allLabels.value.map(l => ({ label: l.labelName, value: l.id })))
 
-// ---------- 筛选条件 ----------
 const filter = reactive({
   dishName: '',
   labelIds: [] as string[],
@@ -225,7 +220,6 @@ const filter = reactive({
   priceHigh: null as number | null,
 })
 
-// 应用筛选（加载菜品）
 const loading = ref(false)
 const dishes = ref<DishGetSingleResponse[]>([])
 
@@ -237,7 +231,7 @@ const loadDishes = async () => {
       price_low: filter.priceLow ?? 0,
       price_high: filter.priceHigh ?? 999999,
       labelId: filter.labelIds,
-      id: '' // 接口要求但用不上
+      id: ''
     }
     const res = await getDishList(payload)
     dishes.value = res.data.receive || []
@@ -261,7 +255,7 @@ const resetFilter = () => {
   loadDishes()
 }
 
-// ---------- 菜品增删改 ----------
+//菜品
 const dishModalVisible = ref(false)
 const editingDishId = ref<string | null>(null)
 const dishFormRef = ref()
@@ -346,12 +340,10 @@ const handleDelete = async (id: string) => {
   }
 }
 
-// ---------- AI生成标签 ----------
 const aiGenerating = ref(false)
 
 const handleAIGenerateLabel = async () => {
   if (editingDishId.value) {
-    // 编辑模式：调用 aiUpdateLabel(dishId)
     aiGenerating.value = true
     try {
       await aiUpdateLabel(editingDishId.value)
@@ -376,7 +368,6 @@ const handleAIGenerateLabel = async () => {
       aiGenerating.value = false
     }
   } else {
-    // 新增模式：调用 aiGenerateLabel(payload)
     if (!dishForm.dishName) {
       message.warning('请先输入菜品名')
       return
@@ -391,10 +382,8 @@ const handleAIGenerateLabel = async () => {
       }
       const res = await aiGenerateLabel(payload)
       const newLabels = res.data.receive || [] // Label[]
-      // 将新生成的标签ID添加到当前选中中（去重）
       const newIds = newLabels.map(l => l.id).filter(id => !dishForm.labelsId.includes(id))
       dishForm.labelsId = [...dishForm.labelsId, ...newIds]
-      // 重新获取所有标签（使下拉列表中出现新标签）
       await loadLabels()
       message.success('AI标签已生成并自动选中')
     } catch (error: any) {
@@ -405,7 +394,6 @@ const handleAIGenerateLabel = async () => {
   }
 }
 
-// ---------- 导入默认菜品 ----------
 const importing = ref(false)
 
 const handleImportDefault = () => {
@@ -431,7 +419,6 @@ const handleImportDefault = () => {
   })
 }
 
-// ---------- 标签管理 ----------
 const labelModalVisible = ref(false)
 const newLabelName = ref('')
 
@@ -495,7 +482,6 @@ const deleteLabel = async (id: string) => {
     await deleteLabelApi(id)
     message.success('删除成功')
     loadLabels()
-    // 如果当前筛选条件中包含被删标签，移除它
     filter.labelIds = filter.labelIds.filter(lid => lid !== id)
   } catch (error: any) {
     message.error(error.message || '删除失败')

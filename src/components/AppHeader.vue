@@ -58,7 +58,7 @@ const router = useRouter();
 // 是否登录
 const isLoggedIn = computed(() => !!authStore.token); // 假设 token 存在表示已登录
 
-// 头像显示的文本（昵称首字母或默认图标）
+// 头像显示的文本
 const avatarText = computed(() => {
   if (isLoggedIn.value && authStore.userInfo?.nickname) {
     return authStore.userInfo.nickname.charAt(0).toUpperCase();
@@ -97,13 +97,13 @@ const dropdownOptions = computed(() => {
 const handleDropdownSelect = (key: string) => {
   switch (key) {
     case "login":
-      router.push({ name: "Login" }); // 根据实际路由名称调整
+      router.push({ name: "Login" });
       break;
     case "register":
       router.push({ name: "Register" });
       break;
     case "profile":
-      router.push({ name: "UserInfo" }); // 个人中心路由
+      router.push({ name: "UserInfo" });
       break;
     case "logout":
       handleLogout();
@@ -113,10 +113,10 @@ const handleDropdownSelect = (key: string) => {
   }
 };
 
-// 退出登录逻辑
+
 const handleLogout = async () => {
   try {
-    await authStore.logout(); // 假设 store 中有 logout 方法
+    await authStore.logout();
     router.push({ name: "Login" });
   } catch (error) {
     console.error("Logout failed:", error);

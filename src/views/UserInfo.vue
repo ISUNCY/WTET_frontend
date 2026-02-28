@@ -3,7 +3,6 @@
     <AppHeader />
     <div class="profile-content">
       <div class="profile-container">
-        <!-- 左侧：个人信息卡片 -->
         <n-card class="profile-card" :bordered="false" size="large">
           <template #header>
             <div class="card-header">
@@ -72,7 +71,6 @@
           </n-form>
         </n-card>
 
-        <!-- 右侧：修改密码卡片 -->
         <n-card class="profile-card" :bordered="false" size="large">
           <template #header>
             <div class="card-header">
@@ -152,7 +150,7 @@ import type { UserInfoUpdatePayload } from '@/apis/User/User'
 
 const message = useMessage()
 
-// ---------- 个人信息表单 ----------
+
 const infoFormRef = ref<FormInst | null>(null)
 const infoLoading = ref(false)
 
@@ -163,7 +161,7 @@ const infoForm = reactive<UserInfoUpdatePayload>({
   preference: ''
 })
 
-// 修改：身高、体重、饮食偏好非必填，仅保留格式验证
+
 const infoRules: FormRules = {
   nickname: [
     { required: true, message: '请输入昵称', trigger: 'blur' },
@@ -175,7 +173,7 @@ const infoRules: FormRules = {
   weight: [
     { type: 'number', min: 0, max: 300, message: '体重应在0-300kg之间', trigger: 'blur' }
   ],
-  preference: [] // 无必填规则
+  preference: []
 }
 
 // 加载用户信息
@@ -200,7 +198,7 @@ const handleUpdateInfo = async () => {
     infoLoading.value = true
     await updateUserInfo(infoForm)
     message.success('资料更新成功')
-    await loadUserInfo() // 重新加载最新数据
+    await loadUserInfo()
     /*eslint-disable*/
   } catch (error: any) {
     if (error?.type === 'validate') return
@@ -210,7 +208,7 @@ const handleUpdateInfo = async () => {
   }
 }
 
-// ---------- 修改密码表单 ----------
+
 const passFormRef = ref<FormInst | null>(null)
 const passLoading = ref(false)
 
@@ -256,7 +254,6 @@ const handleUpdatePass = async () => {
     passForm.oldPass = ''
     passForm.newPass = ''
     passForm.confirmPass = ''
-    // 可选：退出登录或跳转到登录页
   } catch (error: any) {
     if (error?.type === 'validate') return
     message.error(error.message || '密码修改失败')
@@ -295,7 +292,7 @@ onMounted(() => {
 }
 
 .profile-card {
-  flex: 0 1 450px; // 固定最小宽度，最大自适应，避免过宽
+  flex: 0 1 450px;
   background: rgba(255, 245, 235, 0.7);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -309,7 +306,7 @@ onMounted(() => {
   .card-header {
     display: flex;
     align-items: center;
-    padding: 0 4px; // 与内容对齐
+    padding: 0 4px;
 
     .header-title {
       font-size: 1.3rem;
@@ -319,7 +316,6 @@ onMounted(() => {
     }
   }
 
-  // 表单内组件样式统一
   :deep(.n-form-item-label) {
     font-weight: 500;
     color: #5C3E2B;
@@ -376,7 +372,6 @@ onMounted(() => {
   }
 }
 
-// 滚动条样式（与全局统一）
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
