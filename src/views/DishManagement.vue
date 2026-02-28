@@ -39,14 +39,21 @@
         </n-space>
       </div>
 
-      <!-- 右侧主内容区 -->
+      <!-- 右侧主内容区（新增导入按钮） -->
       <div class="main-content">
         <div class="content-header">
-          <n-button type="primary" @click="openAddDialog" round>
-            <template #icon>
-              <n-icon :component="AddOutline" />
-            </template>新增菜品
-          </n-button>
+          <n-space justify="end">
+            <n-button type="primary" @click="openAddDialog" round>
+              <template #icon>
+                <n-icon :component="AddOutline" />
+              </template>新增菜品
+            </n-button>
+            <n-button type="primary" @click="handleImportDefault" :loading="importing" round secondary>
+              <template #icon>
+                <n-icon :component="DownloadOutline" />
+              </template>导入默认菜品
+            </n-button>
+          </n-space>
         </div>
 
         <n-spin :show="loading">
@@ -123,9 +130,17 @@
         </template>
       </n-form>
       <template #footer>
-        <n-space justify="end">
-          <n-button @click="dishModalVisible = false">取消</n-button>
-          <n-button type="primary" @click="submitDish">保存</n-button>
+        <n-space justify="space-between">
+          <n-button type="primary" v-if="!editingDishId" @click="handleAIGenerateLabel" :loading="aiGenerating" secondary>
+            AI生成标签
+          </n-button>
+          <n-button type="primary" v-else @click="handleAIGenerateLabel" :loading="aiGenerating" secondary>
+            AI添加标签
+          </n-button>
+          <n-space>
+            <n-button @click="dishModalVisible = false">取消</n-button>
+            <n-button type="primary" @click="submitDish">保存</n-button>
+          </n-space>
         </n-space>
       </template>
     </n-modal>
@@ -165,22 +180,27 @@ import AppHeader from '@/components/AppHeader.vue'
 import {
   NInput, NInputNumber, NCheckbox, NCheckboxGroup, NSpace,
   NButton, NCard, NGrid, NGi, NTag, NSpin, NEmpty, NModal, NForm, NFormItem,
-  NSelect, NPopconfirm, NDataTable, useMessage as useNaiveMessage, NIcon
+  NSelect, NPopconfirm, NDataTable, useMessage as useNaiveMessage, NIcon,
+  useDialog // 导入 useDialog
 } from 'naive-ui'
 import {
   SearchOutline,
   AddOutline,
   CreateOutline,
-  TrashOutline
+  TrashOutline,
+  DownloadOutline
 } from '@vicons/ionicons5'
 import {
-  getLabelList, addLabel, deleteLabelApi, updateLabel,
-  getDishList, addDish, deleteDish, updateDish,
+  getLabelList, addLabel, deleteLabelApi, updateLabel as updateLabelApi,
+  getDishList, addDish, deleteDish, updateDish, getSingleDish,
+  importDefaultData, // 导入默认菜品接口
   type Label, type DishGetSingleResponse, type DishAddPayload, type DishUpdatePayload
 } from '@/apis/DishManagement/DishManagement'
+// 导入AI接口
+import { generateLabel as aiGenerateLabel, updateLabel as aiUpdateLabel } from '@/apis/AI/AI'
 
-// 消息提示
 const message = useNaiveMessage()
+const dialog = useDialog() // 获取对话框实例
 
 // ---------- 标签数据 ----------
 const allLabels = ref<Label[]>([])
@@ -309,6 +329,7 @@ const submitDish = async () => {
     }
     dishModalVisible.value = false
     loadDishes() // 刷新列表
+    /*eslint-disable*/
   } catch (error: any) {
     console.log(error)
     message.error(error.message || '操作失败')
@@ -325,11 +346,95 @@ const handleDelete = async (id: string) => {
   }
 }
 
+// ---------- AI生成标签 ----------
+const aiGenerating = ref(false)
+
+const handleAIGenerateLabel = async () => {
+  if (editingDishId.value) {
+    // 编辑模式：调用 aiUpdateLabel(dishId)
+    aiGenerating.value = true
+    try {
+      await aiUpdateLabel(editingDishId.value)
+      message.success('AI标签生成成功，正在更新数据...')
+      // 重新获取所有标签
+      await loadLabels()
+      // 重新获取当前菜品信息
+      const res = await getSingleDish(editingDishId.value)
+      const dish = res.data.receive
+      if (dish) {
+        dishForm.dishName = dish.dishName
+        dishForm.description = dish.description
+        dishForm.price = dish.price
+        dishForm.labelsId = dish.labels.map(l => l.id)
+        dishForm.favourite = dish.favourite
+        dishForm.eatTimes = dish.eatTimes
+      }
+      message.success('菜品信息已更新')
+    } catch (error: any) {
+      message.error(error.message || 'AI生成失败')
+    } finally {
+      aiGenerating.value = false
+    }
+  } else {
+    // 新增模式：调用 aiGenerateLabel(payload)
+    if (!dishForm.dishName) {
+      message.warning('请先输入菜品名')
+      return
+    }
+    aiGenerating.value = true
+    try {
+      const payload: DishAddPayload = {
+        dishName: dishForm.dishName,
+        description: dishForm.description,
+        price: dishForm.price ?? 0, // 未输入价格时默认0
+        labelsId: dishForm.labelsId
+      }
+      const res = await aiGenerateLabel(payload)
+      const newLabels = res.data.receive || [] // Label[]
+      // 将新生成的标签ID添加到当前选中中（去重）
+      const newIds = newLabels.map(l => l.id).filter(id => !dishForm.labelsId.includes(id))
+      dishForm.labelsId = [...dishForm.labelsId, ...newIds]
+      // 重新获取所有标签（使下拉列表中出现新标签）
+      await loadLabels()
+      message.success('AI标签已生成并自动选中')
+    } catch (error: any) {
+      message.error(error.message || 'AI生成失败')
+    } finally {
+      aiGenerating.value = false
+    }
+  }
+}
+
+// ---------- 导入默认菜品 ----------
+const importing = ref(false)
+
+const handleImportDefault = () => {
+  const d = dialog.warning({
+    title: '确认导入',
+    content: '导入默认菜品将为您添加预设的菜品和标签，是否继续？',
+    positiveText: '确认',
+    negativeText: '取消',
+    onPositiveClick: async () => {
+      d.loading = true
+      importing.value = true
+      try {
+        const res = await importDefaultData()
+        message.success(res.data.receive || '导入成功')
+        await Promise.all([loadDishes(), loadLabels()])
+      } catch (error: any) {
+        message.error(error.message || '导入失败')
+      } finally {
+        importing.value = false
+        d.loading = false
+      }
+    },
+  })
+}
+
 // ---------- 标签管理 ----------
 const labelModalVisible = ref(false)
 const newLabelName = ref('')
 
-// 编辑标签相关
 const editLabelModalVisible = ref(false)
 const editingLabel = ref<Label | null>(null)
 const editingLabelName = ref('')
@@ -376,7 +481,7 @@ const handleEditLabelSave = async () => {
     return
   }
   try {
-    await updateLabel({ labelId: editingLabel.value.id, labelName: newName })
+    await updateLabelApi({ labelId: editingLabel.value.id, labelName: newName })
     message.success('更新成功')
     await loadLabels()
     editLabelModalVisible.value = false
@@ -424,6 +529,7 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
+/* 样式完全保持不变 */
 .dish-management-page {
   display: flex;
   flex-direction: column;
@@ -435,7 +541,7 @@ onMounted(() => {
   flex: 1;
   display: flex;
   padding: 20px;
-  overflow: hidden;
+  overflow: auto;
 }
 
 .side-select {
@@ -474,6 +580,7 @@ onMounted(() => {
 }
 
 .main-content {
+  overflow: auto;
   flex: 1;
   display: flex;
   flex-direction: column;

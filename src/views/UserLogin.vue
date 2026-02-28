@@ -135,13 +135,13 @@ const handleRegister = async () => {
     registerFormRef.value?.validate(async (errors) => {
       if (!errors) {
         try {
-          await registerApi({
+          const res = await registerApi({
             username: registerFormValue.value.username,
             nickname: registerFormValue.value.nickname,
             password: registerFormValue.value.password,
           });
         } catch (error: any) {
-          message.error("注册失败:" + error.message);
+          message.error("注册失败!:" + error.message);
           return;
         }
         message.success("注册成功！请登录。");

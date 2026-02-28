@@ -22,6 +22,16 @@ const router = createRouter({
       name: "DishManagement",
       component: () => import("@/views/DishManagement.vue"),
     },
+    {
+      path: "/user-info",
+      name: "UserInfo",
+      component: () => import("@/views/UserInfo.vue"),
+    },
+    {
+      path: "/analysis",
+      name: "DishAnalysis",
+      component: () => import("@/views/DishSummary.vue"),
+    },
   ],
 });
 

@@ -2,6 +2,7 @@
   <nav class="navbar">
     <div class="nav-container">
       <div class="nav-logo">
+        <img src="/icon.ico" alt="logo" class="logo-icon" />
         <router-link to="/" class="logo-text">命运食之门</router-link>
       </div>
       <ul class="nav-menu">
@@ -15,7 +16,7 @@
           <router-link to="/analysis" class="nav-link" active-class="active">饮食分析</router-link>
         </li>
         <li class="nav-item">
-          <router-link to="/weekly" class="nav-link" active-class="active">周报</router-link>
+          <router-link to="/user-info" class="nav-link" active-class="active">个人中心</router-link>
         </li>
       </ul>
 
@@ -102,7 +103,7 @@ const handleDropdownSelect = (key: string) => {
       router.push({ name: "Register" });
       break;
     case "profile":
-      router.push({ name: "Profile" }); // 个人中心路由
+      router.push({ name: "UserInfo" }); // 个人中心路由
       break;
     case "logout":
       handleLogout();
@@ -153,6 +154,18 @@ const handleLogout = async () => {
   color: #B45F3A;
   text-decoration: none;
   transition: color 0.2s;
+}
+
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.logo-icon {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
 }
 
 .nav-logo .logo-text:hover {

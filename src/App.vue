@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { NMessageProvider, NConfigProvider } from 'naive-ui';
+import { NMessageProvider, NConfigProvider, NDialogProvider } from 'naive-ui';
 import { zhCN, dateZhCN } from 'naive-ui'
 const themeOverrides = {
   common: {
@@ -49,11 +49,13 @@ const themeOverrides = {
 </script>
 
 <template>
+  <NDialogProvider>
   <NConfigProvider :theme-overrides="themeOverrides" :locale="zhCN" :date-locale="dateZhCN">
     <NMessageProvider>
       <router-view />
     </NMessageProvider>
   </NConfigProvider>
+  </NDialogProvider>
 </template>
 
 <style scoped></style>

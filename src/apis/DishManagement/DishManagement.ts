@@ -85,3 +85,8 @@ export interface LabelUpdatePayload {
 export function updateLabel(payload: LabelUpdatePayload) {
   return request.post<ApiResponse<string>>("/dish/label/update", payload);
 }
+
+//导入默认菜品数据
+export function importDefaultData() {
+  return request.get<ApiResponse<string>>("/user/dataImport", { timeout: 10000 });
+}
